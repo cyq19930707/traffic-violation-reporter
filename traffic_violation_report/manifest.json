@@ -1,0 +1,21 @@
+{
+  "name": "交通违法举报系统",
+  "short_name": "交通举报",
+  "description": "通过拍照、视频等手段举报交通违法行为",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1a73e8",
+  "icons": [
+    {
+      "src": "assets/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

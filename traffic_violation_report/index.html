@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交通违法举报系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 登录/注册页面 -->
+        <div id="auth-page" class="page active">
+            <h1>交通违法举报系统</h1>
+            <div class="auth-form">
+                <div class="form-toggle">
+                    <button id="login-btn" class="active">登录</button>
+                    <button id="register-btn">注册</button>
+                </div>
+                
+                <!-- 登录表单 -->
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-phone">手机号</label>
+                        <input type="tel" id="login-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">密码</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="submit-btn">登录</button>
+                </form>
+                
+                <!-- 注册表单 -->
+                <form id="register-form" style="display: none;">
+                    <div class="form-group">
+                        <label for="reg-phone">手机号</label>
+                        <input type="tel" id="reg-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-idcard">身份证号</label>
+                        <input type="text" id="reg-idcard" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">密码</label>
+                        <input type="password" id="reg-password" required>
+                    </div>
+                    <button type="submit" class="submit-btn">注册并实名认证</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 主页面 -->
+        <div id="main-page" class="page" style="display: none;">
+            <header>
+                <h1>交通违法举报</h1>
+                <button id="logout-btn">退出</button>
+            </header>
+            
+            <div class="main-content">
+                <button id="report-btn" class="primary-btn">开始举报</button>
+                <div class="report-history">
+                    <h2>举报历史</h2>
+                    <div id="history-list">
+                        <!-- 举报历史记录将在这里显示 -->
+                    </div>
+                </div>
+                <!-- 审核入口（仅管理员可见） -->
+                <button id="review-btn" class="primary-btn" style="margin-top: 20px;">审核举报</button>
+            </div>
+        </div>
+        
+        <!-- 举报页面 -->
+        <div id="report-page" class="page" style="display: none;">
+            <header>
+                <button id="back-btn">返回</button>
+                <h1>提交举报</h1>
+            </header>
+            
+            <div class="report-content">
+                <div class="form-group">
+                    <label for="violation-type">违法类型</label>
+                    <select id="violation-type" required>
+                        <option value="">请选择违法类型</option>
+                        <optgroup label="行驶类违法">
+                            <option value="red_light">闯红灯</option>
+                            <option value="cross_line">压实线变道/掉头</option>
+                            <option value="wrong_lane">不按导向车道行驶</option>
+                            <option value="reverse">逆向行驶</option>
+                            <option value="non_motor">占用非机动车道</option>
+                        </optgroup>
+                        <optgroup label="停车类违法">
+                            <option value="illegal_park">违章停车</option>
+                            <option value="emergency_lane">占用应急车道</option>
+                            <option value="fire_lane">占用消防通道</option>
+                            <option value="blind_lane">占用盲道</option>
+                        </optgroup>
+                        <optgroup label="严重交通违法">
+                            <option value="fake_plate">遮挡/伪造号牌</option>
+                            <option value="spill">抛洒滴漏</option>
+                            <option value="litter">车窗抛物</option>
+                        </optgroup>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>取证方式</label>
+                    <div class="capture-options">
+                        <button id="photo-btn">拍照</button>
+                        <button id="video-btn">视频</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>证据预览</label>
+                    <div id="evidence-preview">
+                        <!-- 证据预览将在这里显示 -->
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="location">违法地点</label>
+                    <input type="text" id="location" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label for="timestamp">时间</label>
+                    <input type="text" id="timestamp" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">详细描述</label>
+                    <textarea id="description" placeholder="请描述违法情况"></textarea>
+                </div>
+                
+                <button id="submit-report-btn" class="primary-btn">提交举报</button>
+            </div>
+        </div>
+        
+        <!-- 审核页面（管理员） -->
+        <div id="review-page" class="page" style="display: none;">
+            <header>
+                <button id="back-to-main-btn">返回</button>
+                <h1>审核举报</h1>
+            </header>
+            
+            <div class="review-content">
+                <div id="review-list">
+                    <!-- 待审核的举报将在这里显示 -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/main.js"></script>
+</body>
+</html>

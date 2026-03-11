@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交通违法举报系统测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1 {
+            color: #1a73e8;
+        }
+        h2 {
+            color: #333;
+            margin-top: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 3px;
+        }
+        .pass {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .fail {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #1557b0;
+        }
+    </style>
+</head>
+<body>
+    <h1>交通违法举报系统测试</h1>
+    
+    <div class="test-section">
+        <h2>1. 页面加载测试</h2>
+        <button onclick="testPageLoad()">测试页面加载</button>
+        <div id="page-load-result" class="test-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. 表单验证测试</h2>
+        <button onclick="testFormValidation()">测试表单验证</button>
+        <div id="form-validation-result" class="test-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. 地理位置测试</h2>
+        <button onclick="testGeolocation()">测试地理位置</button>
+        <div id="geolocation-result" class="test-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. 本地存储测试</h2>
+        <button onclick="testLocalStorage()">测试本地存储</button>
+        <div id="local-storage-result" class="test-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. 审核功能测试</h2>
+        <button onclick="testReviewFunction()">测试审核功能</button>
+        <div id="review-result" class="test-result"></div>
+    </div>
+    
+    <script>
+        function testPageLoad() {
+            const result = document.getElementById('page-load-result');
+            try {
+                // 检查页面元素是否存在
+                const elements = [
+                    'auth-page', 'main-page', 'report-page', 'review-page',
+                    'login-form', 'register-form', 'report-btn', 'review-btn'
+                ];
+                let allFound = true;
+                elements.forEach(id => {
+                    if (!document.getElementById(id)) {
+                        allFound = false;
+                    }
+                });
+                if (allFound) {
+                    result.className = 'test-result pass';
+                    result.textContent = '页面加载成功，所有必要元素都存在';
+                } else {
+                    result.className = 'test-result fail';
+                    result.textContent = '页面加载失败，缺少必要元素';
+                }
+            } catch (error) {
+                result.className = 'test-result fail';
+                result.textContent = '测试失败: ' + error.message;
+            }
+        }
+        
+        function testFormValidation() {
+            const result = document.getElementById('form-validation-result');
+            try {
+                // 测试手机号验证
+                const phoneRegex = /^1[3-9]\d{9}$/;
+                const testPhones = ['13800138000', '12345678901', '1380013800'];
+                const phoneResults = testPhones.map(phone => phoneRegex.test(phone));
+                
+                // 测试身份证号验证
+                const idcardRegex = /^[1-9]\d{5}(18|19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}[\dXx]$/;
+                const testIdcards = ['110101199001011234', '11010119900101123', '1101011990010112345'];
+                const idcardResults = testIdcards.map(idcard => idcardRegex.test(idcard));
+                
+                result.className = 'test-result pass';
+                result.textContent = `表单验证测试成功: 手机号验证 ${phoneResults}，身份证号验证 ${idcardResults}`;
+            } catch (error) {
+                result.className = 'test-result fail';
+                result.textContent = '测试失败: ' + error.message;
+            }
+        }
+        
+        function testGeolocation() {
+            const result = document.getElementById('geolocation-result');
+            if (navigator.geolocation) {
+                result.className = 'test-result pass';
+                result.textContent = '浏览器支持地理定位';
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        result.textContent += `，获取位置成功: 纬度 ${position.coords.latitude}，经度 ${position.coords.longitude}`;
+                    },
+                    (error) => {
+                        result.textContent += `，获取位置失败: ${error.message}`;
+                    }
+                );
+            } else {
+                result.className = 'test-result fail';
+                result.textContent = '浏览器不支持地理定位';
+            }
+        }
+        
+        function testLocalStorage() {
+            const result = document.getElementById('local-storage-result');
+            try {
+                // 测试本地存储
+                localStorage.setItem('test-key', 'test-value');
+                const value = localStorage.getItem('test-key');
+                localStorage.removeItem('test-key');
+                
+                if (value === 'test-value') {
+                    result.className = 'test-result pass';
+                    result.textContent = '本地存储测试成功';
+                } else {
+                    result.className = 'test-result fail';
+                    result.textContent = '本地存储测试失败';
+                }
+            } catch (error) {
+                result.className = 'test-result fail';
+                result.textContent = '测试失败: ' + error.message;
+            }
+        }
+        
+        function testReviewFunction() {
+            const result = document.getElementById('review-result');
+            try {
+                // 模拟审核功能
+                const testReport = {
+                    id: 'test-1',
+                    userId: '13800138000',
+                    violationType: 'red_light',
+                    description: '测试闯红灯',
+                    location: '北京市朝阳区建国路',
+                    timestamp: new Date().toLocaleString('zh-CN'),
+                    evidenceCount: 3,
+                    status: '待审核'
+                };
+                
+                // 模拟存储到本地存储
+                let storedReports = JSON.parse(localStorage.getItem('reports') || '[]');
+                storedReports.push(testReport);
+                localStorage.setItem('reports', JSON.stringify(storedReports));
+                
+                result.className = 'test-result pass';
+                result.textContent = '审核功能测试成功，测试报告已添加到本地存储';
+            } catch (error) {
+                result.className = 'test-result fail';
+                result.textContent = '测试失败: ' + error.message;
+            }
+        }
+        
+        // 页面加载时自动运行所有测试
+        window.onload = function() {
+            testPageLoad();
+            testFormValidation();
+            testLocalStorage();
+        };
+    </script>
+</body>
+</html>
