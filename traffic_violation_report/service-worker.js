@@ -1,4 +1,4 @@
-const CACHE_NAME = 'traffic-violation-report-v1';
+const CACHE_NAME = 'traffic-violation-report-v2';
 const urlsToCache = [
   '.',
   'index.html',

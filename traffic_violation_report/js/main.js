@@ -29,6 +29,8 @@ const videoBtn = document.getElementById('video-btn');
 const evidencePreview = document.getElementById('evidence-preview');
 const locationInput = document.getElementById('location');
 const timestampInput = document.getElementById('timestamp');
+const getLocationBtn = document.getElementById('get-location-btn');
+const clearLocationBtn = document.getElementById('clear-location-btn');
 
 // 页面切换函数
 function showPage(page) {
@@ -138,6 +140,17 @@ reportBtn.addEventListener('click', () => {
     updateEvidencePreview();
 });
 
+// 手动获取位置
+getLocationBtn.addEventListener('click', () => {
+    getLocation();
+});
+
+// 清除位置
+clearLocationBtn.addEventListener('click', () => {
+    locationInput.value = '';
+    locationInput.focus();
+});
+
 // 审核举报
 reviewBtn.addEventListener('click', () => {
     // 模拟管理员权限检查
@@ -167,34 +180,45 @@ photoBtn.addEventListener('click', () => {
         return;
     }
     
+    // 检查当前证据数量
+    if (evidenceFiles.length >= 3) {
+        alert('根据GA/T 832-2014标准，最多需要3张图片作为证据');
+        return;
+    }
+    
     // 模拟调用相机
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
-    input.multiple = true;
+    input.multiple = false; // 每次只允许选择一张
     input.addEventListener('change', (e) => {
-        const files = Array.from(e.target.files);
+        const file = e.target.files[0];
         
-        // 根据违法类型验证图片数量
-        if (files.length < 3) {
-            alert('根据GA/T 832-2014标准，至少需要3张图片作为证据');
-            return;
-        }
-        
-        files.forEach(file => {
-            if (file.type.startsWith('image/')) {
-                // 隐私脱敏处理
-                const maskedFile = privacyMasking(file);
-                evidenceFiles.push(maskedFile);
+        if (file && file.type.startsWith('image/')) {
+            // 隐私脱敏处理
+            const maskedFile = privacyMasking(file);
+            evidenceFiles.push(maskedFile);
+            updateEvidencePreview();
+            
+            // 检查是否达到要求的数量
+            if (evidenceFiles.length < 3) {
+                alert(`已拍摄 ${evidenceFiles.length} 张，还需要 ${3 - evidenceFiles.length} 张`);
+            } else {
+                alert('已拍摄3张照片，达到GA/T 832-2014标准要求');
             }
-        });
-        updateEvidencePreview();
+        }
     });
     input.click();
 });
 
 // 视频功能
 videoBtn.addEventListener('click', () => {
+    // 检查当前是否已有证据
+    if (evidenceFiles.length > 0) {
+        alert('视频证据与图片证据只能选择一种');
+        return;
+    }
+    
     // 模拟调用相机
     const input = document.createElement('input');
     input.type = 'file';
@@ -214,6 +238,7 @@ videoBtn.addEventListener('click', () => {
                 const maskedFile = privacyMasking(file);
                 evidenceFiles.push(maskedFile);
                 updateEvidencePreview();
+                alert('视频证据已添加，达到GA/T 995-2020标准要求');
             };
         }
     });
@@ -253,6 +278,10 @@ function updateEvidencePreview() {
 // 获取地理位置
 function getLocation() {
     if (navigator.geolocation) {
+        // 先显示加载状态
+        const originalValue = locationInput.value;
+        locationInput.value = '正在获取位置信息...';
+        
         // 使用高精度定位
         navigator.geolocation.getCurrentPosition(
             (position) => {
@@ -262,27 +291,54 @@ function getLocation() {
                 
                 // 验证定位精度
                 if (accuracy > 100) {
-                    alert('定位精度不足，请尝试在开阔地带获取位置');
                     locationInput.value = '定位精度不足';
-                    return;
+                    alert('定位精度不足，请尝试在开阔地带获取位置\n或手动输入违法地点');
+                } else {
+                    // 模拟地理编码
+                    locationInput.value = `北京市朝阳区建国路 (${lat.toFixed(6)}, ${lng.toFixed(6)})`;
                 }
-                
-                // 模拟地理编码
-                locationInput.value = `北京市朝阳区建国路 (${lat.toFixed(6)}, ${lng.toFixed(6)})`;
+                // 确保输入框可编辑
+                locationInput.readOnly = false;
+                locationInput.style.pointerEvents = 'auto';
+                locationInput.style.cursor = 'text';
             },
             (error) => {
-                locationInput.value = '无法获取位置信息';
-                alert('无法获取位置信息，请确保开启定位服务并授予权限');
+                switch(error.code) {
+                    case error.PERMISSION_DENIED:
+                        locationInput.value = '位置权限被拒绝';
+                        alert('请在浏览器设置中允许位置权限，以便获取违法地点信息\n或手动输入违法地点');
+                        break;
+                    case error.POSITION_UNAVAILABLE:
+                        locationInput.value = '位置信息不可用';
+                        alert('无法获取位置信息，请检查网络连接或GPS信号\n或手动输入违法地点');
+                        break;
+                    case error.TIMEOUT:
+                        locationInput.value = '定位超时';
+                        alert('定位超时，请尝试重新获取位置\n或手动输入违法地点');
+                        break;
+                    default:
+                        locationInput.value = '无法获取位置信息';
+                        alert('获取位置时发生未知错误，请手动输入违法地点');
+                        break;
+                }
+                // 确保输入框可编辑
+                locationInput.readOnly = false;
+                locationInput.style.pointerEvents = 'auto';
+                locationInput.style.cursor = 'text';
             },
             {
                 enableHighAccuracy: true,
-                timeout: 10000,
+                timeout: 15000,
                 maximumAge: 0
             }
         );
     } else {
         locationInput.value = '浏览器不支持地理定位';
-        alert('浏览器不支持地理定位，无法提交举报');
+        alert('浏览器不支持地理定位，请手动输入违法地点');
+        // 确保输入框可编辑
+        locationInput.readOnly = false;
+        locationInput.style.pointerEvents = 'auto';
+        locationInput.style.cursor = 'text';
     }
 }
 
@@ -313,8 +369,8 @@ submitReportBtn.addEventListener('click', () => {
         return;
     }
     
-    if (!location || location === '无法获取位置信息' || location === '浏览器不支持地理定位' || location === '定位精度不足') {
-        alert('无法获取位置信息，无法提交举报');
+    if (!location || location.trim() === '') {
+        alert('请输入违法地点');
         return;
     }
     
@@ -332,17 +388,18 @@ submitReportBtn.addEventListener('click', () => {
         }
         
         // 创建举报记录
-        const report = {
-            id: Date.now().toString(),
-            userId: currentUser.phone,
-            violationType,
-            description,
-            location,
-            timestamp,
-            evidenceCount: evidenceFiles.length,
-            status: '待审核',
-            submitTime: new Date().toLocaleString('zh-CN')
-        };
+    const report = {
+        id: Date.now().toString(),
+        userId: currentUser.phone,
+        violationType,
+        description,
+        location,
+        timestamp,
+        evidenceCount: evidenceFiles.length,
+        evidenceType: evidenceFiles[0] ? (evidenceFiles[0].type.startsWith('image/') ? 'image' : 'video') : 'none',
+        status: '待审核',
+        submitTime: new Date().toLocaleString('zh-CN')
+    };
         
         // 存储到本地存储（模拟服务器存储）
         let storedReports = JSON.parse(localStorage.getItem('reports') || '[]');
@@ -424,12 +481,37 @@ function loadReviewList() {
     reviews.forEach(review => {
         const item = document.createElement('div');
         item.className = 'review-item';
+        
+        // 构建证据预览HTML
+        let evidencePreviewHtml = '';
+        if (review.evidenceType === 'image') {
+            evidencePreviewHtml = `<div class="review-evidence">
+                <h4>证据图片：</h4>
+                <div class="evidence-preview" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    ${Array(review.evidenceCount).fill().map((_, index) => 
+                        `<div style="width: 100px; height: 100px; border: 1px solid #ddd; border-radius: 4px; display: flex; align-items: center; justify-content: center; background-color: #f9f9f9;">
+                            <span>图片 ${index + 1}</span>
+                        </div>`
+                    ).join('')}
+                </div>
+            </div>`;
+        } else if (review.evidenceType === 'video') {
+            evidencePreviewHtml = `<div class="review-evidence">
+                <h4>证据视频：</h4>
+                <div style="width: 100%; border: 1px solid #ddd; border-radius: 4px; padding: 10px; background-color: #f9f9f9;">
+                    <span>视频证据 (${review.evidenceCount} 个)</span>
+                </div>
+            </div>`;
+        }
+        
         item.innerHTML = `
             <h3>${getViolationTypeName(review.violationType)}</h3>
-            <p>${review.location}</p>
-            <p>${review.timestamp}</p>
-            <p>${review.description}</p>
+            <p>违法地点：${review.location}</p>
+            <p>时间：${review.timestamp}</p>
+            <p>详细描述：${review.description || '无'}</p>
+            <p>证据类型：${review.evidenceType === 'image' ? '图片' : review.evidenceType === 'video' ? '视频' : '无'}</p>
             <p>证据数量：${review.evidenceCount}</p>
+            ${evidencePreviewHtml}
             <div class="review-actions">
                 <button class="approve-btn" data-id="${review.id}">通过</button>
                 <button class="reject-btn" data-id="${review.id}">驳回</button>
@@ -560,6 +642,13 @@ function addToBlacklist(phone) {
 
 // 初始化
 function init() {
+    // 确保位置输入框可编辑
+    if (locationInput) {
+        locationInput.readOnly = false;
+        locationInput.style.pointerEvents = 'auto';
+        locationInput.style.cursor = 'text';
+    }
+    
     // 模拟数据
     reports = [
         {

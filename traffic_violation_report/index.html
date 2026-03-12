@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>交通违法举报系统</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a73e8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="交通举报">
+    <link rel="apple-touch-icon" href="assets/icon-192x192.png">
 </head>
 <body>
     <div id="app">
@@ -119,7 +125,11 @@
                 
                 <div class="form-group">
                     <label for="location">违法地点</label>
-                    <input type="text" id="location" readonly>
+                    <input type="text" id="location" placeholder="请输入违法地点" style="pointer-events: auto; cursor: text;" autocomplete="off">
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button id="get-location-btn" style="flex: 1; padding: 8px 16px; background-color: #1a73e8; color: white; border: none; border-radius: 4px; cursor: pointer;">自动获取位置</button>
+                        <button id="clear-location-btn" style="flex: 1; padding: 8px 16px; background-color: #e0e0e0; color: #333; border: none; border-radius: 4px; cursor: pointer;">清除</button>
+                    </div>
                 </div>
                 
                 <div class="form-group">
@@ -152,5 +162,19 @@
     </div>
     
     <script src="js/main.js"></script>
+    <script>
+        // 注册Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then((registration) => {
+                        console.log('Service Worker registered with scope:', registration.scope);
+                    })
+                    .catch((error) => {
+                        console.error('Service Worker registration failed:', error);
+                    });
+            });
+        }
+    </script>
 </body>
 </html>
